@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Planner &amp; Daily Rhythm Hub</title>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Soft pastel mesh gradient backdrop */
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(224, 231, 255, 0.92) 0px, transparent 48%),
+        radial-gradient(at 92% 12%, rgba(252, 231, 243, 0.88) 0px, transparent 46%),
+        radial-gradient(at 84% 88%, rgba(204, 251, 241, 0.82) 0px, transparent 48%),
+        radial-gradient(at 16% 86%, rgba(254, 243, 199, 0.65) 0px, transparent 45%);
+      background-attachment: fixed;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Frosted glass card surface */
+    .glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      transition: all 0.16s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.98);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .glass-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Circular SVG ring animation */
+    .ring-arc {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom checkbox */
+    .c-input:checked + .c-box {
+      background: linear-gradient(135deg, #4f46e5, #0d9488);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .c-input:checked + .c-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .c-box svg {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.15s ease;
+    }
+    .c-input:checked ~ .c-text {
+      color: #64748b;
+      text-decoration: line-through;
+      text-decoration-color: rgba(100, 116, 139, 0.45);
+    }
+
+    /* Active nav rail / bottom bar button */
+    .nav-active {
+      background: linear-gradient(135deg, #0f172a, #334155);
+      color: #ffffff !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Toast slide-up */
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-pop {
+      animation: toastPop 0.2s ease-out forwards;
+    }
+
+    /* Hide scrollbar cleanly on pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden pb-24 md:pb-10">
+
+  <!-- Desktop Left Icon Rail -->
+  <aside class="hidden md:flex fixed top-4 left-4 bottom-4 w-[76px] glass rounded-3xl flex-col items-center justify-between py-5 z-30">
+    <!-- Logo Mark -->
+    <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-teal-500 flex items-center justify-center text-white shadow-md" title="2027 Planner & Daily Rhythm Hub">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    </div>
+
+    <!-- Vertical Tab Icons -->
+    <nav class="flex flex-col items-center gap-3 w-full px-2.5" aria-label="Main navigation">
+      <button onclick="switchTab('today')" data-tab="today" title="Today" class="nav-btn nav-active w-full h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-white/70 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[9px] font-semibold">Today</span>
+      </button>
+      <button onclick="switchTab('workout')" data-tab="workout" title="Workout Plan" class="nav-btn w-full h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-white/70 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10h2m12 0h2M6 8v8m12-8v8M8 12h8M3 12h1m16 0h1"/></svg>
+        <span class="text-[9px] font-semibold">Workout</span>
+      </button>
+      <button onclick="switchTab('fuel')" data-tab="fuel" title="Fueling & Prep" class="nav-btn w-full h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-white/70 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[9px] font-semibold">Fuel</span>
+      </button>
+      <button onclick="switchTab('progress')" data-tab="progress" title="Progress & Shelf" class="nav-btn w-full h-12 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-white/70 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/></svg>
+        <span class="text-[9px] font-semibold">Trends</span>
+      </button>
+    </nav>
+
+    <!-- Local Indicator -->
+    <div class="flex flex-col items-center gap-1" title="Stored locally in planner_2027_v1">
+      <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
+      <span class="text-[9px] font-semibold text-slate-500">Local</span>
+    </div>
+  </aside>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-3 left-3 right-3 glass rounded-2xl p-1.5 flex items-center justify-around z-40 shadow-lg" aria-label="Mobile navigation">
+    <button onclick="switchTab('today')" data-tab="today" class="nav-btn nav-active flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-600 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span class="text-[10px] font-semibold">Today</span>
+    </button>
+    <button onclick="switchTab('workout')" data-tab="workout" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-600 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 10h2m12 0h2M6 8v8m12-8v8M8 12h8M3 12h1m16 0h1"/></svg>
+      <span class="text-[10px] font-semibold">Workout</span>
+    </button>
+    <button onclick="switchTab('fuel')" data-tab="fuel" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-600 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      <span class="text-[10px] font-semibold">Fuel</span>
+    </button>
+    <button onclick="switchTab('progress')" data-tab="progress" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-600 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/></svg>
+      <span class="text-[10px] font-semibold">Trends</span>
+    </button>
+  </nav>
+
+  <!-- Main Workspace -->
+  <div class="md:pl-28 px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 max-w-6xl mx-auto">
+
+    <!-- Top Header -->
+    <header class="glass rounded-3xl p-4 sm:p-5 mb-5 flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900">2027 Planner &amp; Daily Rhythm Hub</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span id="headerDateLabel" class="font-medium text-slate-700"></span>
+          <span class="text-slate-300">•</span>
+          <span>Offline-first • <code class="text-[11px] bg-white/70 px-1.5 py-0.5 rounded-md border border-slate-200/70">planner_2027_v1</code></span>
+        </p>
+      </div>
+
+      <!-- Required Header Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportJson()" class="glass-btn rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export JSON
+        </button>
+        <button onclick="document.getElementById('importFileInput').click()" class="glass-btn rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Import JSON (Merge)
+        </button>
+        <button onclick="exportMarkdownReport()" class="rounded-xl px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Export Report (.md)
+        </button>
+        <input id="importFileInput" type="file" accept="application/json" class="hidden" onchange="handleImportFile(event)" />
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: TODAY (15-SECOND CHECK-IN)          -->
+    <!-- ========================================== -->
+    <main id="tab-today" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Card: Ring + Water + 5 Core Habits -->
+        <section class="glass rounded-3xl p-5 sm:p-6 lg:col-span-7 space-y-5">
+          <!-- Date Switcher & Completion Ring -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Log Date</span>
+                <button onclick="setActiveDate(todayKey)" id="jumpTodayBtn" class="hidden text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100 hover:bg-indigo-100 transition">Jump to Today</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="shiftActiveDate(-1)" class="glass-btn h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 text-sm" title="Previous day">‹</button>
+                <input id="activeDateInput" type="date" onchange="setActiveDate(this.value)" class="rounded-xl border border-slate-200/80 bg-white/85 px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+                <button onclick="shiftActiveDate(1)" class="glass-btn h-8 w-8 rounded-lg flex items-center justify-center text-slate-600 text-sm" title="Next day">›</button>
+              </div>
+            </div>
+
+            <!-- Circular SVG Completion Ring -->
+            <div class="relative h-24 w-24 shrink-0 flex items-center justify-center">
+              <svg class="h-24 w-24 -rotate-90" viewBox="0 0 96 96">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4f46e5" />
+                    <stop offset="100%" stop-color="#0d9488" />
+                  </linearGradient>
+                </defs>
+                <circle cx="48" cy="48" r="39" fill="none" stroke="rgba(15,23,42,0.08)" stroke-width="9" />
+                <circle id="todayRingArc" class="ring-arc" cx="48" cy="48" r="39" fill="none" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="245.04" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="todayRingScore" class="text-lg font-bold text-slate-900 leading-none">0/5</span>
+                <span id="todayRingPct" class="text-[11px] font-medium text-slate-500 mt-0.5">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Water Bar & Quick Tap Buttons -->
+          <div class="rounded-2xl bg-white/70 border border-white p-4 shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-base">💧</span>
+                <span class="text-sm font-semibold text-slate-800">Hydration</span>
+                <span id="waterText" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">0 / 2500 ml</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="addWater(250)" class="glass-btn rounded-xl px-3 py-1.5 text-xs font-semibold text-indigo-700">+250 ml</button>
+                <button onclick="addWater(500)" class="glass-btn rounded-xl px-3 py-1.5 text-xs font-semibold text-teal-700">+500 ml</button>
+                <button onclick="resetWater()" class="text-[11px] font-medium text-slate-400 hover:text-rose-500 px-1.5 py-1 transition" title="Reset water for this day">reset</button>
+              </div>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-900/5 overflow-hidden">
+              <div id="waterBarFill" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-500 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 5 Core Daily Habits -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">5 Core Daily Habits</h2>
+              <span id="streakPill" class="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-100 px-2 py-0.5 rounded-full">0-day active streak</span>
+            </div>
+            <div id="habitsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </section>
+
+        <!-- Right Card: Biometrics, Context Pills & Daily Verdict -->
+        <section class="glass rounded-3xl p-5 sm:p-6 lg:col-span-5 flex flex-col gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">15-Second Check-In</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Quick signals to spot trends without friction.</p>
+          </div>
+
+          <!-- Weight & Sleep -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="weightInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Weight (kg)</label>
+              <input id="weightInput" type="number" step="0.1" min="20" max="300" placeholder="e.g. 68.5" oninput="saveDayField('weightKg', this.value ? parseFloat(this.value) : null)" class="w-full rounded-2xl border border-slate-200/80 bg-white/85 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+            </div>
+            <div>
+              <label for="sleepInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Sleep (hrs)</label>
+              <input id="sleepInput" type="number" step="0.25" min="0" max="24" placeholder="e.g. 7.5" oninput="saveDayField('sleepHrs', this.value ? parseFloat(this.value) : null)" class="w-full rounded-2xl border border-slate-200/80 bg-white/85 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+            </div>
+          </div>
+
+          <!-- Day Context Pill -->
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Day Context</div>
+            <div id="contextPills" class="flex gap-2"></div>
+          </div>
+
+          <!-- Recovery Tag Pill -->
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Recovery Tag</div>
+            <div id="recoveryPills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Workout Mode Pill -->
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Workout Mode</div>
+            <div id="workoutModePills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- 1-line Daily Verdict -->
+          <div class="flex-1 flex flex-col">
+            <label for="verdictInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Daily Verdict</label>
+            <textarea id="verdictInput" rows="3" placeholder="1-line note on energy, meals, sleep, or a quick win..." oninput="saveDayField('verdict', this.value)" class="w-full flex-1 rounded-2xl border border-slate-200/80 bg-white/85 px-3.5 py-2.5 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/50 resize-none"></textarea>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: WORKOUT PLAN (4–5 DAY HOME SPLIT)   -->
+    <!-- ========================================== -->
+    <main id="tab-workout" class="hidden space-y-5">
+      <!-- Quick Execution Rules Card -->
+      <section class="glass rounded-3xl p-5 sm:p-6">
+        <button onclick="toggleRules()" class="w-full flex items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="h-8 w-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm">⚡</span>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Quick Execution Rules</h2>
+              <p class="text-xs text-slate-500">Flexible Block 1 &amp; Block 2 pacing based on daily energy</p>
+            </div>
+          </div>
+          <span id="rulesChevron" class="text-xs font-semibold text-slate-500 bg-white/70 px-2.5 py-1 rounded-full border border-slate-200/70">Hide</span>
+        </button>
+        <div id="rulesBody" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- Full Mon–Sun Split Grid -->
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <h2 class="text-base font-bold text-slate-900">Mon–Sun Home Workout Split</h2>
+          <span class="text-xs text-slate-500">Exercise checks reset per day (<strong id="workoutDateBadge"></strong>)</span>
+        </div>
+        <div id="workoutGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: FUELING & BATCH PREP                -->
+    <!-- ========================================== -->
+    <main id="tab-fuel" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Batch Meal Prep Checklist -->
+        <section class="glass rounded-3xl p-5 sm:p-6 lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Weekly Batch Meal Prep</h2>
+              <p class="text-xs text-slate-500">Keep weekday assembly under 15 minutes.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="prepBadge" class="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-100 px-2.5 py-1 rounded-full">0/6 ready</span>
+              <button onclick="uncheckAllPrep()" class="text-xs font-medium text-slate-400 hover:text-slate-700 px-1.5 py-1 transition">Uncheck all</button>
+            </div>
+          </div>
+
+          <div id="prepList" class="space-y-2"></div>
+
+          <form onsubmit="addPrepItem(event)" class="flex gap-2 pt-1">
+            <input id="newPrepInput" type="text" placeholder="Add a custom batch prep staple..." class="flex-1 rounded-2xl border border-slate-200/80 bg-white/85 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400/50" />
+            <button type="submit" class="rounded-2xl bg-slate-900 text-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-800 active:scale-95 transition shrink-0">+ Add</button>
+          </form>
+
+          <!-- Commute vs Stay-Home Notes Toggle -->
+          <div class="pt-3 border-t border-slate-200/60 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Meal Mode Notes</span>
+              <div class="inline-flex rounded-xl bg-slate-900/5 p-1">
+                <button id="noteTabCommute" onclick="setFuelNoteTab('commute')" class="rounded-lg px-3 py-1 text-xs font-semibold transition bg-white text-slate-900 shadow-sm">Commute Day</button>
+                <button id="noteTabHome" onclick="setFuelNoteTab('home')" class="rounded-lg px-3 py-1 text-xs font-semibold transition text-slate-600">Stay-Home Day</button>
+              </div>
+            </div>
+            <textarea id="fuelNoteTextarea" rows="3" oninput="saveFuelNote(this.value)" class="w-full rounded-2xl border border-slate-200/80 bg-white/85 px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400/50 resize-none"></textarea>
+          </div>
+        </section>
+
+        <!-- Weekly Body Measurements -->
+        <section class="glass rounded-3xl p-5 sm:p-6 lg:col-span-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Weekly Body Measurements</h2>
+            <p class="text-xs text-slate-500">Track waist (cm) once a week to see fat loss beyond scale swings.</p>
+          </div>
+
+          <form onsubmit="saveMeasurement(event)" class="rounded-2xl bg-white/75 border border-white p-4 space-y-3 shadow-sm">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date</label>
+                <input id="measDate" type="date" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Waist (cm)</label>
+                <input id="measWaist" type="number" step="0.1" min="30" max="200" required placeholder="e.g. 78.5" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+              </div>
+            </div>
+            <input id="measNote" type="text" placeholder="Optional note (morning, fasted, etc.)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+            <button type="submit" class="w-full rounded-xl bg-indigo-600 text-white py-2.5 text-xs font-semibold hover:bg-indigo-700 active:scale-[0.99] transition">Save Measurement</button>
+          </form>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Recent Measurements</h3>
+            <div id="measurementsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: PROGRESS & FORM SHELF               -->
+    <!-- ========================================== -->
+    <main id="tab-progress" class="hidden space-y-5">
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section class="glass rounded-3xl p-5 sm:p-6">
+          <div class="mb-3">
+            <h2 class="text-base font-bold text-slate-900">Weight &amp; Waist Trend</h2>
+            <p class="text-xs text-slate-500">Logged scale weight (kg) and weekly waist (cm)</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="weightWaistChart"></canvas>
+          </div>
+        </section>
+
+        <section class="glass rounded-3xl p-5 sm:p-6">
+          <div class="mb-3">
+            <h2 class="text-base font-bold text-slate-900">7-Day Habit Completion &amp; Sleep</h2>
+            <p class="text-xs text-slate-500">Daily habit score (%) alongside sleep duration (hrs)</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="habitSleepChart"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Movement & Form Shelf -->
+      <section class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Movement &amp; Form Shelf</h2>
+            <p class="text-xs text-slate-500">Save your favorite cues, push-up alternatives, and demo links.</p>
+          </div>
+          <button onclick="toggleShelfForm()" class="rounded-xl bg-slate-900 text-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-800 transition">+ Add Exercise</button>
+        </div>
+
+        <form id="shelfForm" onsubmit="addShelfExercise(event)" class="hidden rounded-2xl bg-white/80 border border-slate-200/80 p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="shName" type="text" required placeholder="Exercise name" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+            <input id="shType" type="text" required placeholder="Type (e.g. Push-up alternative)" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+          </div>
+          <input id="shCue" type="text" required placeholder="Form cue" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+          <input id="shUrl" type="url" placeholder="Optional demo URL (https://...)" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleShelfForm(false)" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+            <button type="submit" class="rounded-xl bg-indigo-600 text-white px-4 py-1.5 text-xs font-semibold hover:bg-indigo-700">Save Card</button>
+          </div>
+        </form>
+
+        <div id="shelfGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Import Mode Modal (Safe Merge vs Full Replace) -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900">Import JSON Backup</h3>
+      <p id="importSummary" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="rounded-2xl bg-indigo-50/80 border border-indigo-100 p-3 text-xs text-indigo-900 leading-relaxed">
+        <strong>Safe Merge (recommended):</strong> Updates your <code>plan</code> and adds any new dates without overwriting or deleting your existing logs in <code>days</code> or <code>weeklyMeasurements</code>.
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button onclick="closeImportModal()" class="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button onclick="applyImport('replace')" class="rounded-xl px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200">Full Replace</button>
+        <button onclick="applyImport('merge')" class="rounded-xl px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700">Safe Merge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-slate-900/95 text-white px-4 py-2.5 text-xs sm:text-sm font-medium shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'planner_2027_v1';
+
+    function formatDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const todayKey = formatDateKey();
+
+    const HABITS = [
+      { key: 'shake', label: 'Shake / Staples', sub: 'Morning yogurt, chia, protein' },
+      { key: 'proteinHit', label: 'Protein Hit', sub: 'Daily target reached' },
+      { key: 'workoutDone', label: 'Workout Done', sub: 'Block 1, Block 1+2, or active rest' },
+      { key: 'walk', label: 'Walk', sub: '5–20 min easy steps' },
+      { key: 'upskilling', label: 'Upskilling', sub: 'Focused weekday study block' }
+    ];
+
+    const DAY_CONTEXTS = [
+      { val: 'commute', label: 'Commute' },
+      { val: 'home', label: 'Home' }
+    ];
+
+    const RECOVERY_TAGS = [
+      { val: 'normal', label: 'Normal' },
+      { val: 'low-energy', label: 'Low Energy' },
+      { val: 'sore', label: 'Sore' },
+      { val: 'period', label: 'Period' }
+    ];
+
+    const WORKOUT_MODES = [
+      { val: 'none', label: 'None' },
+      { val: 'block1', label: 'Block 1' },
+      { val: 'block1+2', label: 'Block 1+2' },
+      { val: 'walk', label: 'Walk' }
+    ];
+
+    const DEFAULT_STATE = {
+      schemaVersion: 3,
+      plan: {
+        waterTargetMl: 2500,
+        sleepTargetHrs: 7.5,
+        commuteNote: 'Keep dinner assembly under 15 minutes on office days. Rely on pre-prepped protein + rice/jeera base, and carry almonds/kaju for the evening commute.',
+        homeNote: 'Use stay-home days to wash & chop fresh veggies (spinach, carrots, mushrooms), batch-prep protein staples, and take an unhurried walk.',
+        workoutRules: [
+          '15-Minute Rule: On tired days, do 2 sets of Block 1 only with 60–90 seconds rest between sets.',
+          '30-Minute Rule: On high-energy days, do 3 sets of Block 1 + 2–3 sets of Block 2.',
+          'Period Week Rule: Stick to Block 1 with lighter bands (or swap strength days for gentle walking) whenever cramps or dizziness flare up.'
+        ],
+        workoutSchedule: [
+          {
+            day: 'Mon',
+            focus: 'Upper Body A',
+            block1: [
+              'Door-Anchor Chest Press: 2–3 × 10–12',
+              'Door-Anchor Seated Row: 2–3 × 12',
+              'Single-Arm Overhead Press: 2–3 × 10/arm'
+            ],
+            block2: [
+              'Door-Anchor Lat Pulldown: 2–3 × 12',
+              'Bicep Curls: 2 × 12'
+            ],
+            equipment: 'Cult Tubes: Yellow (4.5 kg) for press/curls; Red (6.8 kg) / Green (9 kg) for chest/rows/pulldowns'
+          },
+          {
+            day: 'Tue',
+            focus: 'Lower Body A',
+            block1: [
+              'Tube Squats: 2–3 × 10–12',
+              'Mini-Loop Glute Bridges: 2–3 × 12–15',
+              'Tube Romanian Deadlifts: 2–3 × 12'
+            ],
+            block2: [
+              'Mini-Loop Lateral Walks: 2–3 × 10 steps/side',
+              'Standing Calf Raises: 2 × 15'
+            ],
+            equipment: 'Cult Tubes & Boldfit Loops: Green (9 kg) / Blue (11.3 kg) tubes; Medium/Heavy loop above knees or ankles'
+          },
+          {
+            day: 'Wed',
+            focus: 'Active Rest',
+            block1: ['Post-lunch & post-dinner walks only (10–20 mins each)'],
+            block2: [],
+            equipment: 'Comfortable walking shoes'
+          },
+          {
+            day: 'Thu',
+            focus: 'Upper Body B',
+            block1: [
+              'High-to-Low Chest Fly: 2–3 × 12',
+              'Bent-Over Tube Rows: 2–3 × 12',
+              'Lateral Raises: 2–3 × 10–12'
+            ],
+            block2: [
+              'Door-Anchor Face Pulls: 2–3 × 12–15',
+              'Door-Anchor Tricep Pushdowns: 2 × 12'
+            ],
+            equipment: 'Cult Tubes: Yellow (4.5 kg) for flies/raises/face pulls; Red (6.8 kg) / Green (9 kg) for rows/triceps'
+          },
+          {
+            day: 'Fri',
+            focus: 'Lower Body B',
+            block1: [
+              'Tube Split Squats / Lunges: 2–3 × 8–10/leg',
+              'Mini-Loop Clamshells: 2–3 × 12–15/side',
+              'Mini-Loop Glute Kickbacks: 2–3 × 12/leg'
+            ],
+            block2: [
+              'Goblet-Style Loop Squats: 2 × 12',
+              'Wall Sit: 2 × 20–30 sec'
+            ],
+            equipment: 'Cult Tubes & Boldfit Loops: Red (6.8 kg) / Green (9 kg) tubes; Light/Medium loop above knees or ankles'
+          },
+          {
+            day: 'Sat',
+            focus: 'Core & Posture (Optional 5th Day)',
+            block1: [
+              'Door-Anchor Pallof Press: 2 × 10/side',
+              'Dead Bugs (on Mat): 2 × 8/side',
+              'Cat-Cow & Chest Doorway Stretch: 3–5 mins'
+            ],
+            block2: [],
+            equipment: 'Cult Yellow (4.5 kg) tube + exercise mat (Skip if tired or busy)'
+          },
+          {
+            day: 'Sun',
+            focus: 'Full Rest',
+            block1: ['Casual walking & stretching only'],
+            block2: [],
+            equipment: '—'
+          }
+        ],
+        prepItems: [
+          { id: 'p1', label: 'Protein staples (chicken breast, eggs, paneer, shrimp)', checked: false },
+          { id: 'p2', label: 'Morning shake base (yogurt, chia seeds, protein powder)', checked: false },
+          { id: 'p3', label: 'Veggies washed & chopped (spinach, carrots, mushrooms)', checked: false },
+          { id: 'p4', label: 'Carb & spice base (rice, jeera, saunf)', checked: false },
+          { id: 'p5', label: 'Evening snack (almonds, kaju)', checked: false },
+          { id: 'p6', label: 'Commute-day / low-energy backup meal ready', checked: false }
+        ],
+        exercises: [
+          { id: 'e1', name: 'Incline Push-Ups', type: 'Push-up alternative', url: '', cue: 'Hands on sturdy counter, core braced' }
+        ]
+      },
+      days: {},
+      weeklyMeasurements: {}
+    };
+
+    function createEmptyDay() {
+      return {
+        waterMl: 0,
+        weightKg: null,
+        sleepHrs: null,
+        dayContext: 'home',
+        recoveryTag: 'normal',
+        workoutMode: 'none',
+        shake: false,
+        proteinHit: false,
+        workoutDone: false,
+        walk: false,
+        upskilling: false,
+        verdict: '',
+        checkedExercises: {}
+      };
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const fresh = deepClone(DEFAULT_STATE);
+          fresh.days[todayKey] = createEmptyDay();
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed.plan) parsed.plan = deepClone(DEFAULT_STATE.plan);
+        if (!parsed.days) parsed.days = {};
+        if (!parsed.weeklyMeasurements) parsed.weeklyMeasurements = {};
+        if (!parsed.days[todayKey]) parsed.days[todayKey] = createEmptyDay();
+        if (parsed.plan.commuteNote === undefined) parsed.plan.commuteNote = DEFAULT_STATE.plan.commuteNote;
+        if (parsed.plan.homeNote === undefined) parsed.plan.homeNote = DEFAULT_STATE.plan.homeNote;
+        return parsed;
+      } catch (e) {
+        const fresh = deepClone(DEFAULT_STATE);
+        fresh.days[todayKey] = createEmptyDay();
+        return fresh;
+      }
+    }
+
+    let state = loadState();
+    let activeDateKey = todayKey;
+    let fuelNoteTab = 'commute';
+    let rulesVisible = true;
+    let pendingImportData = null;
+    let weightWaistChartInstance = null;
+    let habitSleepChartInstance = null;
+
+    function getDay(key) {
+      if (!state.days[key]) state.days[key] = createEmptyDay();
+      if (!state.days[key].checkedExercises) state.days[key].checkedExercises = {};
+      return state.days[key];
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Unable to save to localStorage.');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-pop');
+      void el.offsetWidth;
+      el.classList.add('toast-pop');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function switchTab(tab) {
+      ['today', 'workout', 'fuel', 'progress'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('nav-active', active);
+      });
+      if (tab === 'progress') {
+        setTimeout(renderCharts, 30);
+      }
+    }
+
+    function setActiveDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+      activeDateKey = dateStr;
+      getDay(activeDateKey);
+      renderToday();
+      renderWorkout();
+    }
+
+    function shiftActiveDate(delta) {
+      const [y, m, d] = activeDateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + delta);
+      setActiveDate(formatDateKey(dt));
+    }
+
+    function getDayScore(day) {
+      if (!day) return 0;
+      return HABITS.filter(h => !!day[h.key]).length;
+    }
+
+    function computeActiveStreak() {
+      let streak = 0;
+      const dt = new Date();
+      for (let i = 0; i < 60; i++) {
+        const k = formatDateKey(dt);
+        if (getDayScore(state.days[k]) > 0) {
+          streak++;
+        } else if (i !== 0) {
+          break;
+        }
+        dt.setDate(dt.getDate() - 1);
+      }
+      return streak;
+    }
+
+    /* ----------------------------- */
+    /* RENDER: TODAY TAB             */
+    /* ----------------------------- */
+    function renderToday() {
+      const day = getDay(activeDateKey);
+      document.getElementById('activeDateInput').value = activeDateKey;
+      document.getElementById('jumpTodayBtn').classList.toggle('hidden', activeDateKey === todayKey);
+
+      const score = getDayScore(day);
+      const pct = Math.round((score / HABITS.length) * 100);
+      const circumference = 2 * Math.PI * 39; // 245.04
+      document.getElementById('todayRingArc').style.strokeDashoffset = circumference - (pct / 100) * circumference;
+      document.getElementById('todayRingScore').textContent = `${score}/${HABITS.length}`;
+      document.getElementById('todayRingPct').textContent = `${pct}%`;
+
+      const targetWater = state.plan.waterTargetMl || 2500;
+      const wVal = day.waterMl || 0;
+      const wPct = Math.min(100, Math.round((wVal / targetWater) * 100));
+      document.getElementById('waterText').textContent = `${wVal} / ${targetWater} ml`;
+      document.getElementById('waterBarFill').style.width = `${wPct}%`;
+
+      document.getElementById('streakPill').textContent = `${computeActiveStreak()}-day active streak`;
+
+      // Habit checkboxes
+      document.getElementById('habitsList').innerHTML = HABITS.map(h => {
+        const checked = !!day[h.key];
+        return `
+          <label class="flex items-center gap-3 rounded-2xl bg-white/70 hover:bg-white/95 border border-white px-3.5 py-3 cursor-pointer transition shadow-sm">
+            <input type="checkbox" class="c-input hidden" ${checked ? 'checked' : ''} onchange="toggleHabit('${h.key}')" />
+            <span class="c-box h-5 w-5 rounded-lg border-2 border-slate-300 flex items-center justify-center shrink-0 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <span class="c-text flex-1 min-w-0">
+              <span class="block text-sm font-semibold text-slate-800 truncate">${escapeHtml(h.label)}</span>
+              <span class="block text-[11px] text-slate-500 truncate">${escapeHtml(h.sub)}</span>
+            </span>
+          </label>
+        `;
+      }).join('');
+
+      // Numeric/Text inputs (preserve focus)
+      const wIn = document.getElementById('weightInput');
+      if (document.activeElement !== wIn) wIn.value = day.weightKg ?? '';
+      const sIn = document.getElementById('sleepInput');
+      if (document.activeElement !== sIn) sIn.value = day.sleepHrs ?? '';
+      const vIn = document.getElementById('verdictInput');
+      if (document.activeElement !== vIn) vIn.value = day.verdict || '';
+
+      // Pill selectors
+      document.getElementById('contextPills').innerHTML = DAY_CONTEXTS.map(opt => {
+        const active = day.dayContext === opt.val;
+        return `<button onclick="saveDayField('dayContext','${opt.val}')" class="flex-1 rounded-xl px-3 py-2 text-xs font-semibold transition border ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white/75 text-slate-600 border-white hover:bg-white'}">${opt.label}</button>`;
+      }).join('');
+
+      document.getElementById('recoveryPills').innerHTML = RECOVERY_TAGS.map(opt => {
+        const active = day.recoveryTag === opt.val;
+        const activeClass = opt.val === 'period' ? 'bg-rose-600 text-white border-rose-600' : 'bg-indigo-600 text-white border-indigo-600';
+        return `<button onclick="saveDayField('recoveryTag','${opt.val}')" class="rounded-xl px-3 py-1.5 text-xs font-semibold transition border ${active ? activeClass + ' shadow-sm' : 'bg-white/75 text-slate-600 border-white hover:bg-white'}">${opt.label}</button>`;
+      }).join('');
+
+      document.getElementById('workoutModePills').innerHTML = WORKOUT_MODES.map(opt => {
+        const active = day.workoutMode === opt.val;
+        return `<button onclick="setWorkoutMode('${opt.val}')" class="rounded-xl px-3 py-1.5 text-xs font-semibold transition border ${active ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white/75 text-slate-600 border-white hover:bg-white'}">${opt.label}</button>`;
+      }).join('');
+    }
+
+    function toggleHabit(key) {
+      const day = getDay(activeDateKey);
+      day[key] = !day[key];
+      persist();
+      renderToday();
+    }
+
+    function saveDayField(field, value) {
+      const day = getDay(activeDateKey);
+      day[field] = value;
+      persist();
+      if (field === 'dayContext' || field === 'recoveryTag') renderToday();
+    }
+
+    function setWorkoutMode(mode) {
+      const day = getDay(activeDateKey);
+      day.workoutMode = mode;
+      if (mode === 'block1' || mode === 'block1+2') day.workoutDone = true;
+      if (mode === 'walk') day.walk = true;
+      persist();
+      renderToday();
+    }
+
+    function addWater(ml) {
+      const day = getDay(activeDateKey);
+      day.waterMl = (day.waterMl || 0) + ml;
+      persist();
+      renderToday();
+      showToast(`+${ml} ml added`);
+    }
+
+    function resetWater() {
+      getDay(activeDateKey).waterMl = 0;
+      persist();
+      renderToday();
+      showToast('Water reset for ' + activeDateKey);
+    }
+
+    /* ----------------------------- */
+    /* RENDER: WORKOUT PLAN TAB      */
+    /* ----------------------------- */
+    function toggleRules() {
+      rulesVisible = !rulesVisible;
+      document.getElementById('rulesBody').classList.toggle('hidden', !rulesVisible);
+      document.getElementById('rulesChevron').textContent = rulesVisible ? 'Hide' : 'Show';
+    }
+
+    function getShortWeekday(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short' });
+    }
+
+    function renderWorkout() {
+      document.getElementById('workoutDateBadge').textContent = activeDateKey;
+      const currentShortDay = getShortWeekday(todayKey);
+      const dayLog = getDay(activeDateKey);
+      const checkedMap = dayLog.checkedExercises || {};
+
+      // Rules cards
+      document.getElementById('rulesBody').innerHTML = (state.plan.workoutRules || []).map((rule, i) => {
+        const colors = [
+          'bg-indigo-50/80 border-indigo-100 text-indigo-950',
+          'bg-teal-50/80 border-teal-100 text-teal-950',
+          'bg-rose-50/80 border-rose-100 text-rose-950'
+        ];
+        return `<div class="rounded-2xl border p-3.5 text-xs leading-relaxed ${colors[i % colors.length]}">${escapeHtml(rule)}</div>`;
+      }).join('');
+
+      // Mon–Sun split cards
+      document.getElementById('workoutGrid').innerHTML = (state.plan.workoutSchedule || []).map((w, dayIdx) => {
+        const isToday = w.day === currentShortDay;
+        const borderClass = isToday
+          ? 'ring-2 ring-indigo-500/80 border-indigo-200 bg-white/90'
+          : 'border-white bg-white/65';
+
+        const renderBlock = (items, blockKey, title, badgeClass) => {
+          if (!items || items.length === 0) return '';
+          return `
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${badgeClass}">${title}</div>
+              <div class="space-y-1.5">
+                ${items.map((ex, i) => {
+                  const exId = `${w.day}_${blockKey}_${i}`;
+                  const isChecked = !!checkedMap[exId];
+                  return `
+                    <label class="flex items-start gap-2.5 rounded-xl bg-white/75 border border-slate-100 px-3 py-2 cursor-pointer hover:bg-white transition">
+                      <input type="checkbox" class="c-input hidden" ${isChecked ? 'checked' : ''} onchange="toggleWorkoutExercise('${exId}')" />
+                      <span class="c-box mt-0.5 h-4 w-4 rounded-md border-2 border-slate-300 flex items-center justify-center shrink-0 transition">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                      </span>
+                      <span class="c-text text-xs sm:text-[13px] text-slate-800 leading-snug">${escapeHtml(ex)}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        };
+
+        return `
+          <article class="glass rounded-3xl p-5 space-y-3.5 transition ${borderClass}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${isToday ? 'bg-indigo-600 text-white' : 'bg-slate-900/5 text-slate-700'}">${escapeHtml(w.day)}</span>
+                  ${isToday ? '<span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Today</span>' : ''}
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-1.5">${escapeHtml(w.focus)}</h3>
+              </div>
+            </div>
+
+            ${renderBlock(w.block1, 'b1', 'Block 1 • 15 mins (Base)', 'bg-indigo-50 text-indigo-700')}
+            ${renderBlock(w.block2, 'b2', 'Block 2 • +10–15 mins (Boost)', 'bg-teal-50 text-teal-700')}
+
+            <div class="pt-2 border-t border-slate-200/60 text-[11px] text-slate-600 flex items-start gap-2">
+              <span class="font-semibold text-slate-700 shrink-0">Equipment:</span>
+              <span>${escapeHtml(w.equipment || '—')}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleWorkoutExercise(exId) {
+      const day = getDay(activeDateKey);
+      day.checkedExercises[exId] = !day.checkedExercises[exId];
+      persist();
+      renderWorkout();
+    }
+
+    /* ----------------------------- */
+    /* RENDER: FUELING & PREP TAB    */
+    /* ----------------------------- */
+    function renderFuel() {
+      const items = state.plan.prepItems || [];
+      const done = items.filter(p => p.checked).length;
+      document.getElementById('prepBadge').textContent = `${done}/${items.length} ready`;
+
+      document.getElementById('prepList').innerHTML = items.length === 0
+        ? `<div class="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-2xl">No prep items yet.</div>`
+        : items.map(item => `
+          <div class="flex items-center gap-3 rounded-2xl bg-white/75 border border-white px-4 py-2.5 shadow-sm">
+            <label class="flex items-center gap-3 flex-1 cursor-pointer">
+              <input type="checkbox" class="c-input hidden" ${item.checked ? 'checked' : ''} onchange="togglePrepItem('${item.id}')" />
+              <span class="c-box h-5 w-5 rounded-lg border-2 border-slate-300 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span class="c-text text-sm font-medium text-slate-800">${escapeHtml(item.label)}</span>
+            </label>
+            <button onclick="removePrepItem('${item.id}')" class="text-slate-300 hover:text-rose-500 text-xs px-1 transition" title="Remove">✕</button>
+          </div>
+        `).join('');
+
+      // Notes tab state
+      const isCommute = fuelNoteTab === 'commute';
+      document.getElementById('noteTabCommute').className = isCommute
+        ? 'rounded-lg px-3 py-1 text-xs font-semibold transition bg-white text-slate-900 shadow-sm'
+        : 'rounded-lg px-3 py-1 text-xs font-semibold transition text-slate-600';
+      document.getElementById('noteTabHome').className = !isCommute
+        ? 'rounded-lg px-3 py-1 text-xs font-semibold transition bg-white text-slate-900 shadow-sm'
+        : 'rounded-lg px-3 py-1 text-xs font-semibold transition text-slate-600';
+
+      const ta = document.getElementById('fuelNoteTextarea');
+      if (document.activeElement !== ta) {
+        ta.value = isCommute ? (state.plan.commuteNote || '') : (state.plan.homeNote || '');
+      }
+
+      // Weekly Measurements
+      if (!document.getElementById('measDate').value) {
+        document.getElementById('measDate').value = todayKey;
+      }
+      const measKeys = Object.keys(state.weeklyMeasurements || {}).sort().reverse();
+      document.getElementById('measurementsList').innerHTML = measKeys.length === 0
+        ? `<div class="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-2xl">No waist measurements logged yet.</div>`
+        : measKeys.map(k => {
+          const m = state.weeklyMeasurements[k];
+          return `
+            <div class="rounded-2xl bg-white/75 border border-white px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-800">${escapeHtml(k)}</span>
+                  <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">${escapeHtml(m.waistCm)} cm</span>
+                </div>
+                ${m.note ? `<div class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(m.note)}</div>` : ''}
+              </div>
+              <button onclick="deleteMeasurement('${k}')" class="text-slate-300 hover:text-rose-500 text-xs px-1 transition" title="Delete">✕</button>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function togglePrepItem(id) {
+      const item = (state.plan.prepItems || []).find(p => p.id === id);
+      if (item) item.checked = !item.checked;
+      persist();
+      renderFuel();
+    }
+
+    function addPrepItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('newPrepInput');
+      const label = input.value.trim();
+      if (!label) return;
+      state.plan.prepItems.push({ id: 'p_' + Date.now(), label, checked: false });
+      input.value = '';
+      persist();
+      renderFuel();
+      showToast('Added prep item');
+    }
+
+    function removePrepItem(id) {
+      state.plan.prepItems = state.plan.prepItems.filter(p => p.id !== id);
+      persist();
+      renderFuel();
+    }
+
+    function uncheckAllPrep() {
+      state.plan.prepItems.forEach(p => { p.checked = false; });
+      persist();
+      renderFuel();
+      showToast('Unchecked all prep items');
+    }
+
+    function setFuelNoteTab(tab) {
+      fuelNoteTab = tab;
+      renderFuel();
+    }
+
+    function saveFuelNote(val) {
+      if (fuelNoteTab === 'commute') state.plan.commuteNote = val;
+      else state.plan.homeNote = val;
+      persist();
+    }
+
+    function saveMeasurement(e) {
+      e.preventDefault();
+      const date = document.getElementById('measDate').value;
+      const waistCm = parseFloat(document.getElementById('measWaist').value);
+      const note = document.getElementById('measNote').value.trim();
+      if (!date || isNaN(waistCm)) return;
+      state.weeklyMeasurements[date] = { waistCm, note };
+      document.getElementById('measWaist').value = '';
+      document.getElementById('measNote').value = '';
+      persist();
+      renderFuel();
+      showToast(`Saved waist: ${waistCm} cm`);
+    }
+
+    function deleteMeasurement(date) {
+      delete state.weeklyMeasurements[date];
+      persist();
+      renderFuel();
+    }
+
+    /* ----------------------------- */
+    /* RENDER: PROGRESS & SHELF TAB  */
+    /* ----------------------------- */
+    function renderShelf() {
+      const grid = document.getElementById('shelfGrid');
+      const list = state.plan.exercises || [];
+      grid.innerHTML = list.length === 0
+        ? `<div class="col-span-full text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-2xl">Shelf is empty. Click "+ Add Exercise".</div>`
+        : list.map(ex => `
+          <article class="rounded-2xl bg-white/80 border border-white p-4 shadow-sm flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(ex.type)}</span>
+                <button onclick="removeShelfExercise('${ex.id}')" class="text-slate-300 hover:text-rose-500 text-xs px-1 transition" title="Remove">✕</button>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">${escapeHtml(ex.name)}</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(ex.cue)}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100">
+              ${ex.url
+                ? `<a href="${escapeHtml(ex.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Open demo ↗</a>`
+                : `<span class="text-[11px] text-slate-400">No demo link yet</span>`}
+            </div>
+          </article>
+        `).join('');
+    }
+
+    function toggleShelfForm(force) {
+      const f = document.getElementById('shelfForm');
+      if (typeof force === 'boolean') f.classList.toggle('hidden', !force);
+      else f.classList.toggle('hidden');
+    }
+
+    function addShelfExercise(e) {
+      e.preventDefault();
+      const name = document.getElementById('shName').value.trim();
+      const type = document.getElementById('shType').value.trim();
+      const cue = document.getElementById('shCue').value.trim();
+      const url = document.getElementById('shUrl').value.trim();
+      if (!name) return;
+      state.plan.exercises.unshift({ id: 'e_' + Date.now(), name, type, cue, url });
+      persist();
+      renderShelf();
+      e.target.reset();
+      toggleShelfForm(false);
+      showToast(`Added "${name}"`);
+    }
+
+    function removeShelfExercise(id) {
+      state.plan.exercises = state.plan.exercises.filter(x => x.id !== id);
+      persist();
+      renderShelf();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      // Chart 1: Weight & Waist trend
+      const allDatesSet = new Set([
+        ...Object.keys(state.days).filter(k => state.days[k]?.weightKg != null),
+        ...Object.keys(state.weeklyMeasurements).filter(k => state.weeklyMeasurements[k]?.waistCm != null)
+      ]);
+      const sortedDates = Array.from(allDatesSet).sort().slice(-30);
+      const labels1 = sortedDates.length ? sortedDates.map(d => d.slice(5)) : [todayKey.slice(5)];
+      const weightData = sortedDates.length ? sortedDates.map(d => state.days[d]?.weightKg ?? null) : [null];
+      const waistData = sortedDates.length ? sortedDates.map(d => state.weeklyMeasurements[d]?.waistCm ?? null) : [null];
+
+      const ctx1 = document.getElementById('weightWaistChart').getContext('2d');
+      if (weightWaistChartInstance) weightWaistChartInstance.destroy();
+      weightWaistChartInstance = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: labels1,
+          datasets: [
+            {
+              label: 'Weight (kg)',
+              data: weightData,
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.12)',
+              spanGaps: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Waist (cm)',
+              data: waistData,
+              borderColor: '#0d9488',
+              backgroundColor: 'rgba(13, 148, 136, 0.12)',
+              spanGaps: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              borderDash: [5, 4],
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { position: 'left', title: { display: true, text: 'kg', font: { size: 10 } }, grid: { color: 'rgba(15,23,42,0.05)' } },
+            y1: { position: 'right', title: { display: true, text: 'cm', font: { size: 10 } }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // Chart 2: 7-Day Habit Completion & Sleep
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        last7.push(formatDateKey(dt));
+      }
+      const habitPct = last7.map(k => Math.round((getDayScore(state.days[k]) / HABITS.length) * 100));
+      const sleepArr = last7.map(k => state.days[k]?.sleepHrs ?? null);
+
+      const ctx2 = document.getElementById('habitSleepChart').getContext('2d');
+      if (habitSleepChartInstance) habitSleepChartInstance.destroy();
+      habitSleepChartInstance = new Chart(ctx2, {
+        data: {
+          labels: last7.map(d => d.slice(5)),
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Habits (%)',
+              data: habitPct,
+              backgroundColor: 'rgba(79, 70, 229, 0.7)',
+              borderRadius: 8,
+              yAxisID: 'y'
+            },
+            {
+              type: 'line',
+              label: 'Sleep (hrs)',
+              data: sleepArr,
+              borderColor: '#0d9488',
+              backgroundColor: '#0d9488',
+              spanGaps: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { min: 0, max: 100, position: 'left', title: { display: true, text: '%', font: { size: 10 } }, grid: { color: 'rgba(15,23,42,0.05)' } },
+            y1: { min: 0, max: 12, position: 'right', title: { display: true, text: 'hrs', font: { size: 10 } }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    /* ----------------------------- */
+    /* EXPORT / IMPORT / REPORT      */
+    /* ----------------------------- */
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJson() {
+      downloadFile(`2027-planner-backup-${todayKey}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('Exported JSON backup');
+    }
+
+    function handleImportFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (typeof parsed !== 'object' || !parsed) {
+            showToast('Invalid JSON file.');
+            return;
+          }
+          pendingImportData = parsed;
+          const newDays = Object.keys(parsed.days || {}).length;
+          const newMeas = Object.keys(parsed.weeklyMeasurements || {}).length;
+          document.getElementById('importSummary').textContent =
+            `Found schema v${parsed.schemaVersion || '?'} with ${newDays} day log(s) and ${newMeas} measurement(s). How would you like to import it?`;
+          document.getElementById('importModal').classList.remove('hidden');
+        } catch (err) {
+          showToast('Could not parse JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function closeImportModal() {
+      pendingImportData = null;
+      document.getElementById('importModal').classList.add('hidden');
+    }
+
+    function applyImport(mode) {
+      if (!pendingImportData) return;
+      const incoming = pendingImportData;
+
+      if (mode === 'replace') {
+        state = {
+          schemaVersion: incoming.schemaVersion || 3,
+          plan: incoming.plan || deepClone(DEFAULT_STATE.plan),
+          days: incoming.days || {},
+          weeklyMeasurements: incoming.weeklyMeasurements || {}
+        };
+        if (!state.days[todayKey]) state.days[todayKey] = createEmptyDay();
+        showToast('Full replace complete');
+      } else {
+        // Safe Merge: update plan fields, preserve existing days & weeklyMeasurements
+        if (incoming.plan && typeof incoming.plan === 'object') {
+          state.plan = { ...state.plan, ...incoming.plan };
+        }
+        if (incoming.days && typeof incoming.days === 'object') {
+          Object.keys(incoming.days).forEach(k => {
+            if (!state.days[k]) state.days[k] = incoming.days[k];
+          });
+        }
+        if (incoming.weeklyMeasurements && typeof incoming.weeklyMeasurements === 'object') {
+          Object.keys(incoming.weeklyMeasurements).forEach(k => {
+            if (!state.weeklyMeasurements[k]) state.weeklyMeasurements[k] = incoming.weeklyMeasurements[k];
+          });
+        }
+        showToast('Safe merge complete (existing logs preserved)');
+      }
+
+      persist();
+      closeImportModal();
+      renderAll();
+    }
+
+    function exportMarkdownReport() {
+      const sortedDays = Object.keys(state.days).sort().slice(-30);
+      const weights = sortedDays.map(k => state.days[k]?.weightKg).filter(v => typeof v === 'number' && !isNaN(v));
+      const sleeps = sortedDays.map(k => state.days[k]?.sleepHrs).filter(v => typeof v === 'number' && !isNaN(v));
+      const waters = sortedDays.map(k => state.days[k]?.waterMl || 0);
+
+      const avg = arr => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : 'N/A';
+      const totalHabitPct = sortedDays.length
+        ? Math.round(sortedDays.reduce((sum, k) => sum + (getDayScore(state.days[k]) / HABITS.length) * 100, 0) / sortedDays.length)
+        : 0;
+
+      const workoutCounts = { none: 0, block1: 0, 'block1+2': 0, walk: 0 };
+      const contextCounts = { commute: 0, home: 0 };
+      const recoveryCounts = {};
+      const skippedDays = [];
+      const verdictLines = [];
+
+      sortedDays.forEach(k => {
+        const d = state.days[k];
+        if (!d) return;
+        workoutCounts[d.workoutMode || 'none'] = (workoutCounts[d.workoutMode || 'none'] || 0) + 1;
+        contextCounts[d.dayContext || 'home'] = (contextCounts[d.dayContext || 'home'] || 0) + 1;
+        const rt = d.recoveryTag || 'normal';
+        recoveryCounts[rt] = (recoveryCounts[rt] || 0) + 1;
+        if (getDayScore(d) === 0) skippedDays.push(k);
+        if (d.verdict && d.verdict.trim()) verdictLines.push(`- **${k}:** ${d.verdict.trim()}`);
+      });
+
+      const measDates = Object.keys(state.weeklyMeasurements).sort();
+      let waistChange = 'N/A';
+      if (measDates.length >= 2) {
+        const first = state.weeklyMeasurements[measDates[0]].waistCm;
+        const last = state.weeklyMeasurements[measDates[measDates.length - 1]].waistCm;
+        const diff = (last - first).toFixed(1);
+        waistChange = `${first} cm → ${last} cm (${diff >= 0 ? '+' : ''}${diff} cm)`;
+      } else if (measDates.length === 1) {
+        waistChange = `${state.weeklyMeasurements[measDates[0]].waistCm} cm (1 entry)`;
+      }
+
+      const md = [
+        `# 2027 Planner & Daily Rhythm Report`,
+        `**Generated:** ${todayKey}  `,
+        `**Days summarized:** ${sortedDays.length} (last up to 30 logged days)`,
+        ``,
+        `## Summary Metrics`,
+        `- **Average Weight:** ${avg(weights)} kg`,
+        `- **Waist Change:** ${waistChange}`,
+        `- **Average Sleep:** ${avg(sleeps)} hrs`,
+        `- **Average Water:** ${avg(waters)} ml`,
+        `- **Average Habit Completion:** ${totalHabitPct}%`,
+        ``,
+        `## Workout Mode Counts`,
+        `- Block 1 (15m): ${workoutCounts.block1 || 0}`,
+        `- Block 1+2 (30m): ${workoutCounts['block1+2'] || 0}`,
+        `- Walk: ${workoutCounts.walk || 0}`,
+        `- None: ${workoutCounts.none || 0}`,
+        ``,
+        `## Context & Recovery Breakdown`,
+        `- **Commute Days:** ${contextCounts.commute || 0} | **Home Days:** ${contextCounts.home || 0}`,
+        `- **Recovery Tags:** ${Object.entries(recoveryCounts).map(([k, v]) => `${k}: ${v}`).join(', ') || 'None'}`,
+        `- **Skipped Days (0/5 habits):** ${skippedDays.length ? skippedDays.join(', ') : 'None'}`,
+        ``,
+        `## Daily Verdict Notes`,
+        ...(verdictLines.length ? verdictLines : ['- No verdict notes recorded yet.'])
+      ].join('\n');
+
+      downloadFile(`2027-planner-report-${todayKey}.md`, md, 'text/markdown');
+      showToast('Exported Markdown report');
+    }
+
+    function renderAll() {
+      document.getElementById('headerDateLabel').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+      });
+      renderToday();
+      renderWorkout();
+      renderFuel();
+      renderShelf();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
